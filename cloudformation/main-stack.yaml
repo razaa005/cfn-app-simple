@@ -1,0 +1,38 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Ahmad CFN-App test - single Lambda
+
+Parameters:
+  CosmosComponent:
+    Type: String
+  CosmosEnvironment:
+    Type: String
+    AllowedValues: ["int", "test", "stage", "live"]
+
+  LambdaPackage:
+    Type: String
+    Description: S3 URI to the Lambda deployment package
+
+Resources:
+  LambdaExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+
+  TestLambda:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub ${CosmosEnvironment}-${CosmosComponent}-test
+      Runtime: nodejs18.x
+      Handler: index.handler
+      Role: !GetAtt LambdaExecutionRole.Arn
+      Code:
+        S3Bucket: !Select [2, !Split ["/", !Select [1, !Split [":", !Ref LambdaPackage]]]]
+        S3Key: !Join ["/", [!Select [3, !Split ["/", !Ref LambdaPackage]], !Select [4, !Split ["/", !Ref LambdaPackage]]]]

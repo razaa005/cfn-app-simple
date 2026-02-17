@@ -1,0 +1,26 @@
+{
+  "cfn-app": "ahmad-node-lambda-cfn-app-test",
+  "release": {
+    "assets": [
+      { "name": "LambdaPackage", "path": "@lambda/package.zip" }
+    ],
+    "capabilities": ["CAPABILITY_NAMED_IAM"],
+    "template": "@cloudformation/main-stack.yaml"
+  },
+  "environments": {
+    "int": {
+      "stacks": [
+        {
+          "aws_account": "YOUR_INNOVATION_ACCOUNT_NUMBER",
+          "region": "eu-west-1",
+          "name_suffix": "main-stack",
+          "main_service_stack": true,
+          "parameters": {
+            "CosmosComponent": "ahmad-node-lambda-cfn-app-test",
+            "CosmosEnvironment": "int"
+          }
+        }
+      ]
+    }
+  }
+}
