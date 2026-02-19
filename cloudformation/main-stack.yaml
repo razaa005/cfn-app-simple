@@ -56,7 +56,6 @@ Resources:
           KEY_PATH: cosmos-certs/dev-cert.key
       Layers:
         - arn:aws:lambda:eu-west-1:470820891875:layer:cosmos-trust-store:105
-        - arn:aws:lambda:eu-west-1:470820891875:layer:cosmos-certificates-arm64:8
 
   LambdaFunctionUrl:
     Type: AWS::Lambda::Url
