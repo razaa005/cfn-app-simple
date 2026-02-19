@@ -1,5 +1,5 @@
 AWSTemplateFormatVersion: '2010-09-09'
-Description: Ahmad CFN-App test - Lambda + Function URL + Cosmos layers
+Description: Ahmad CFN-App test - Lambda + Public Function URL
 
 Parameters:
   CosmosComponent:
@@ -25,15 +25,6 @@ Resources:
             Action: sts:AssumeRole
       ManagedPolicyArns:
         - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
-      Policies:
-        - PolicyName: AllowGetCosmosClientCert
-          PolicyDocument:
-            Version: '2012-10-17'
-            Statement:
-              - Effect: Allow
-                Action:
-                  - secretsmanager:GetSecretValue
-                Resource: arn:aws:secretsmanager:eu-west-1:749144762306:secret:cosmos-cfn-apps/*
 
   TestLambda:
     Type: AWS::Lambda::Function
@@ -49,21 +40,14 @@ Resources:
       Code:
         S3Bucket: !Select [2, !Split ["/", !Select [1, !Split [":", !Ref LambdaPackage]]]]
         S3Key: !Join ["/", [!Select [3, !Split ["/", !Ref LambdaPackage]], !Select [4, !Split ["/", !Ref LambdaPackage]]]]
-      Environment:
-        Variables:
-          CA_PATH: cosmos-certs/CA/cloudservicesroot.pem
-          CERT_PATH: cosmos-certs/dev-cert.crt
-          KEY_PATH: cosmos-certs/dev-cert.key
-      Layers:
-        - arn:aws:lambda:eu-west-1:470820891875:layer:cosmos-trust-store:105
 
-  LambdaFunctionUrl:
+  LambdaFunctionUrlV2:
     Type: AWS::Lambda::Url
     Properties:
       AuthType: NONE
       TargetFunctionArn: !Ref TestLambda
 
-  LambdaPermissionForUrl:
+  LambdaPermissionForUrlV2:
     Type: AWS::Lambda::Permission
     Properties:
       Action: lambda:InvokeFunctionUrl
@@ -73,5 +57,5 @@ Resources:
 
 Outputs:
   FunctionUrl:
-    Description: Lambda Function URL
-    Value: !GetAtt LambdaFunctionUrl.FunctionUrl
+    Description: Public Lambda URL
+    Value: !GetAtt LambdaFunctionUrlV2.FunctionUrl
