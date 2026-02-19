@@ -1,5 +1,5 @@
 AWSTemplateFormatVersion: '2010-09-09'
-Description: Ahmad CFN-App test - single Lambda + Function URL
+Description: Ahmad CFN-App test - Lambda + Function URL + Cosmos layers
 
 Parameters:
   CosmosComponent:
@@ -25,17 +25,38 @@ Resources:
             Action: sts:AssumeRole
       ManagedPolicyArns:
         - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: AllowGetCosmosClientCert
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - secretsmanager:GetSecretValue
+                Resource: arn:aws:secretsmanager:eu-west-1:749144762306:secret:cosmos-cfn-apps/*
 
   TestLambda:
     Type: AWS::Lambda::Function
     Properties:
       FunctionName: !Sub ${CosmosEnvironment}-${CosmosComponent}-test
-      Runtime: nodejs18.x
+      Runtime: nodejs22.x
       Handler: index.handler
+      Architectures:
+        - arm64
+      MemorySize: 128
+      Timeout: 45
       Role: !GetAtt LambdaExecutionRole.Arn
       Code:
         S3Bucket: !Select [2, !Split ["/", !Select [1, !Split [":", !Ref LambdaPackage]]]]
         S3Key: !Join ["/", [!Select [3, !Split ["/", !Ref LambdaPackage]], !Select [4, !Split ["/", !Ref LambdaPackage]]]]
+      Environment:
+        Variables:
+          CA_PATH: cosmos-certs/CA/cloudservicesroot.pem
+          CERT_PATH: cosmos-certs/dev-cert.crt
+          KEY_PATH: cosmos-certs/dev-cert.key
+      Layers:
+        - arn:aws:lambda:eu-west-1:470820891875:layer:cosmos-trust-store:105
+        - arn:aws:lambda:eu-west-1:470820891875:layer:cosmos-certificates-arm64:8
 
   LambdaFunctionUrl:
     Type: AWS::Lambda::Url
