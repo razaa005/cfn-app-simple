@@ -1,5 +1,5 @@
 AWSTemplateFormatVersion: '2010-09-09'
-Description: Ahmad CFN-App test - single Lambda
+Description: Ahmad CFN-App test - single Lambda + Function URL
 
 Parameters:
   CosmosComponent:
@@ -36,3 +36,22 @@ Resources:
       Code:
         S3Bucket: !Select [2, !Split ["/", !Select [1, !Split [":", !Ref LambdaPackage]]]]
         S3Key: !Join ["/", [!Select [3, !Split ["/", !Ref LambdaPackage]], !Select [4, !Split ["/", !Ref LambdaPackage]]]]
+
+  LambdaFunctionUrl:
+    Type: AWS::Lambda::Url
+    Properties:
+      AuthType: NONE
+      TargetFunctionArn: !Ref TestLambda
+
+  LambdaPermissionForUrl:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunctionUrl
+      FunctionName: !Ref TestLambda
+      Principal: "*"
+      FunctionUrlAuthType: NONE
+
+Outputs:
+  FunctionUrl:
+    Description: Lambda Function URL
+    Value: !GetAtt LambdaFunctionUrl.FunctionUrl
