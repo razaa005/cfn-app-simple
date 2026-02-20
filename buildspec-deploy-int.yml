@@ -1,0 +1,8 @@
+version: 0.2
+
+phases:
+  build:
+    commands:
+      - echo "Deploy to INT"
+      - test -n "$RELEASE_VERSION" || (echo "ERROR: RELEASE_VERSION is missing" && exit 1)
+      - cosmos cfnapps deploy int --release_version "$RELEASE_VERSION" --spec @spec.json

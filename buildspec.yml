@@ -1,0 +1,21 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 20
+    commands:
+      - echo "Packaging Lambda"
+      - cd lambda
+      - npm ci
+      - rm -f package.zip
+      - zip -r package.zip index.js helpers validators templates data types cosmos-certs package.json package-lock.json node_modules
+      - cd ..
+  build:
+    commands:
+      - echo "Create Cosmos release"
+      - cosmos cfnapps create-release --release_version autoincrement --spec @spec.json
+
+artifacts:
+  files:
+    - '**/*'

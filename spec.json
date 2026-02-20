@@ -11,7 +11,7 @@
     "int": {
       "stacks": [
         {
-          "aws_account": "YOUR_INNOVATION_ACCOUNT_NUMBER",
+          "aws_account": "749144762306",
           "region": "eu-west-1",
           "name_suffix": "main-stack",
           "main_service_stack": true,

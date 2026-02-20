@@ -1,0 +1,8 @@
+{
+  "feeds": {
+    "news-england": {
+      "title": "England",
+      "description": "BBC England feed"
+    }
+  }
+}
